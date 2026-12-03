@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>Bitácora Diaria Pro • Registro de Actividades</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- VISTA DE AUTENTICACIÓN -->
+  <section id="auth-view" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-logo" aria-hidden="true">✓</div>
+        <div>
+          <h1>Bitácora Diaria Pro</h1>
+          <p>Control de actividades • PostgreSQL (Triggers, SP &amp; Constraints)</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-login" class="auth-tab active" type="button" data-auth-tab="login">Iniciar sesión</button>
+        <button id="tab-register" class="auth-tab" type="button" data-auth-tab="register">Crear cuenta</button>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <div class="field">
+          <label for="login-correo">Correo electrónico</label>
+          <input id="login-correo" type="email" required autocomplete="email" placeholder="tu@correo.com" />
+        </div>
+        <div class="field">
+          <label for="login-password">Contraseña</label>
+          <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Entrar a mi bandeja</button>
+
+        <div class="divider"><span>o prueba al instante</span></div>
+        <button id="btn-demo-login" type="button" class="btn btn-outline btn-block">
+          ⚡ Entrar con Usuario Demo
+        </button>
+        <p class="auth-hint">Demo: <code>demo@bitacora.app</code> / <code>Demo2026*</code></p>
+      </form>
+
+      <form id="register-form" class="auth-form hidden">
+        <div class="field">
+          <label for="reg-nombre">Nombre completo</label>
+          <input id="reg-nombre" type="text" required minlength="2" autocomplete="name" placeholder="Ej. Juan Bernate" />
+        </div>
+        <div class="field">
+          <label for="reg-correo">Correo electrónico</label>
+          <input id="reg-correo" type="email" required autocomplete="email" placeholder="tu@correo.com" />
+        </div>
+        <div class="field">
+          <label for="reg-password">Contraseña (mínimo 6 caracteres)</label>
+          <input id="reg-password" type="password" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Crear cuenta nueva</button>
+        <p class="auth-hint">Al registrarte, un <strong>Trigger SQL</strong> crea tus 6 categorías iniciales automáticamente.</p>
+      </form>
+
+      <div id="auth-error" class="alert alert-error hidden"></div>
+    </div>
+  </section>
+
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Sidebar (Desktop) -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">✓</div>
+        <div>
+          <strong>Bitácora Pro</strong>
+          <small id="db-engine-badge">PostgreSQL</small>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="bandeja" type="button">
+          <span class="nav-icon">📥</span> Bandeja
+        </button>
+        <button class="nav-item" data-view="dashboard" type="button">
+          <span class="nav-icon">📊</span> Dashboard
+        </button>
+        <button class="nav-item" data-view="auditoria" type="button">
+          <span class="nav-icon">⚡</span> Triggers SQL
+        </button>
+        <button class="nav-item" data-view="informes" type="button">
+          <span class="nav-icon">📄</span> Informes
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div id="user-avatar" class="avatar">U</div>
+          <div class="user-meta">
+            <strong id="user-name">Usuario</strong>
+            <small id="user-email">correo</small>
+          </div>
+        </div>
+        <div class="sidebar-actions">
+          <button id="btn-theme-desktop" class="btn btn-ghost btn-sm" type="button" title="Cambiar tema">🌓 Tema</button>
+          <button id="btn-logout-desktop" class="btn btn-ghost btn-sm text-danger" type="button">Salir</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <div class="main-column">
+      <!-- Topbar Móvil / Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="brand-logo mobile-only">✓</div>
+          <div>
+            <h2 id="view-title">Bandeja de actividades</h2>
+            <p id="view-subtitle" class="subtitle">Organiza y controla tu jornada diaria</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-theme-mobile" class="btn btn-icon mobile-only" type="button" aria-label="Cambiar tema">🌓</button>
+          <button id="btn-logout-mobile" class="btn btn-icon mobile-only" type="button" aria-label="Cerrar sesión">🚪</button>
+          <button id="btn-new-activity" class="btn btn-primary" type="button">+ Nueva actividad</button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- VISTA 1: BANDEJA -->
+        <section id="view-bandeja" class="page-view">
+          <div class="quick-chips" id="quick-chips">
+            <button class="chip active" data-chip="todas" type="button">Todas</button>
+            <button class="chip" data-chip="hoy" type="button">Hoy</button>
+            <button class="chip" data-chip="pendiente" type="button">Pendientes</button>
+            <button class="chip" data-chip="en_progreso" type="button">En progreso</button>
+            <button class="chip" data-chip="completada" type="button">Completadas</button>
+          </div>
+
+          <div class="filters-card">
+            <div class="filters-grid">
+              <input id="filter-q" type="search" placeholder="Buscar actividad o descripción..." />
+              <select id="filter-categoria">
+                <option value="todas">Todas las categorías</option>
+              </select>
+              <select id="filter-prioridad">
+                <option value="todas">Todas las prioridades</option>
+                <option value="alta">Alta</option>
+                <option value="media">Media</option>
+                <option value="baja">Baja</option>
+              </select>
+              <input id="filter-desde" type="date" title="Fecha desde" />
+              <input id="filter-hasta" type="date" title="Fecha hasta" />
+              <button id="btn-clear-filters" class="btn btn-ghost btn-sm" type="button">Limpiar</button>
+            </div>
+          </div>
+
+          <div id="bandeja-stats-bar" class="mini-stats-bar"></div>
+          <div id="activities-list" class="activities-list"></div>
+        </section>
+
+        <!-- VISTA 2: DASHBOARD -->
+        <section id="view-dashboard" class="page-view hidden">
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <span class="kpi-label">Actividades totales</span>
+              <strong id="kpi-total" class="kpi-value">0</strong>
+              <small id="kpi-hoy" class="kpi-sub">Hoy: 0 actividades</small>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Completadas</span>
+              <strong id="kpi-completadas" class="kpi-value text-success">0</strong>
+              <small id="kpi-pendientes" class="kpi-sub">Pendientes: 0</small>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Tiempo registrado</span>
+              <strong id="kpi-tiempo" class="kpi-value">0 h</strong>
+              <small id="kpi-promedio" class="kpi-sub">Promedio: 0 min</small>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Cumplimiento</span>
+              <strong id="kpi-tasa" class="kpi-value text-primary">0%</strong>
+              <div class="progress-track">
+                <div id="kpi-progress" class="progress-fill" style="width:0%"></div>
+              </div>
+            </article>
+          </div>
+
+          <div class="daily-limit-banner">
+            <div>
+              <strong>Control de jornada (Trigger SQL 24h)</strong>
+              <p id="daily-limit-text">Has registrado 0 / 1440 minutos hoy.</p>
+            </div>
+            <div class="progress-track wide">
+              <div id="daily-limit-bar" class="progress-fill" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <article class="panel-card">
+              <h3>Tiempo por categoría (min)</h3>
+              <div class="chart-wrap">
+                <canvas id="chart-categorias"></canvas>
+              </div>
+            </article>
+            <article class="panel-card">
+              <h3>Actividad últimos 7 días (min)</h3>
+              <div class="chart-wrap">
+                <canvas id="chart-dias"></canvas>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- VISTA 3: AUDITORÍA SQL (TRIGGERS & PROCEDIMIENTOS) -->
+        <section id="view-auditoria" class="page-view hidden">
+          <div class="sql-concepts-grid">
+            <article class="panel-card concept-card">
+              <span class="badge badge-info">Disparadores (Triggers)</span>
+              <h4>3 Triggers activos en PostgreSQL</h4>
+              <ul>
+                <li><code>trg_usuarios_categorias_default</code>: crea 6 categorías al registrar usuario.</li>
+                <li><code>trg_actividades_validar_y_normalizar</code>: limpia textos, gestiona <code>completada_en</code> y valida tope de 1440 min/día.</li>
+                <li><code>trg_actividades_auditoria</code>: registra cada INSERT, UPDATE y DELETE abajo.</li>
+              </ul>
+            </article>
+            <article class="panel-card concept-card">
+              <span class="badge badge-purple">Procedimientos y Restricciones</span>
+              <h4>5 Stored Procedures + Constraints</h4>
+              <ul>
+                <li><code>sp_registrar_usuario</code>, <code>sp_registrar_actividad</code>, <code>sp_actualizar_actividad</code>, <code>sp_cambiar_estado_actividad</code>, <code>sp_eliminar_actividad</code>.</li>
+                <li>Restricciones <code>CHECK</code> (duración 1..1440, estados, prioridades, correo regex), <code>UNIQUE</code> y <code>FOREIGN KEY</code>.</li>
+              </ul>
+            </article>
+          </div>
+
+          <article class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h3>Bitácora automática (<code>auditoria_actividades</code>)</h3>
+                <p class="subtitle">Generada 100% por el disparador <code>trg_actividades_auditoria</code></p>
+              </div>
+              <button id="btn-refresh-audit" class="btn btn-outline btn-sm" type="button">↻ Actualizar</button>
+            </div>
+            <div id="audit-list" class="audit-list"></div>
+          </article>
+        </section>
+
+        <!-- VISTA 4: INFORMES -->
+        <section id="view-informes" class="page-view hidden">
+          <article class="panel-card report-panel">
+            <h3>Descargar informe de actividades</h3>
+            <p class="subtitle">Genera un reporte real consultando la vista <code>vw_bandeja_actividades</code> y la función <code>fn_resumen_usuario()</code> en PostgreSQL.</p>
+
+            <div class="report-filters">
+              <div class="field">
+                <label for="rep-desde">Desde</label>
+                <input id="rep-desde" type="date" />
+              </div>
+              <div class="field">
+                <label for="rep-hasta">Hasta</label>
+                <input id="rep-hasta" type="date" />
+              </div>
+              <div class="field">
+                <label for="rep-estado">Estado</label>
+                <select id="rep-estado">
+                  <option value="todos">Todos</option>
+                  <option value="completada">Completadas</option>
+                  <option value="en_progreso">En progreso</option>
+                  <option value="pendiente">Pendientes</option>
+                  <option value="cancelada">Canceladas</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="report-actions">
+              <button id="btn-download-pdf" class="btn btn-primary btn-lg" type="button">
+                📄 Descargar Informe PDF
+              </button>
+              <button id="btn-download-csv" class="btn btn-outline btn-lg" type="button">
+                📊 Descargar Informe CSV (Excel)
+              </button>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <!-- Bottom Nav (Móvil) -->
+    <nav class="mobile-bottom-nav" aria-label="Navegación móvil">
+      <button class="mobile-nav-btn active" data-view="bandeja" type="button">
+        <span>📥</span><small>Bandeja</small>
+      </button>
+      <button class="mobile-nav-btn" data-view="dashboard" type="button">
+        <span>📊</span><small>Resumen</small>
+      </button>
+      <button id="btn-mobile-add" class="mobile-fab" type="button" aria-label="Nueva actividad">+</button>
+      <button class="mobile-nav-btn" data-view="auditoria" type="button">
+        <span>⚡</span><small>Triggers</small>
+      </button>
+      <button class="mobile-nav-btn" data-view="informes" type="button">
+        <span>📄</span><small>Informes</small>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL NUEVA / EDITAR ACTIVIDAD -->
+  <div id="activity-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Nueva actividad</h3>
+        <button id="btn-close-modal" class="btn btn-icon" type="button" aria-label="Cerrar">✕</button>
+      </div>
+
+      <form id="activity-form" class="modal-body">
+        <input type="hidden" id="act-id" />
+
+        <div class="field">
+          <label for="act-titulo">Título de la actividad *</label>
+          <input id="act-titulo" type="text" required minlength="3" maxlength="160" placeholder="Ej. Estudiar procedimientos SQL" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="act-categoria">Categoría</label>
+            <div class="inline-group">
+              <select id="act-categoria"></select>
+              <button id="btn-add-cat" class="btn btn-outline btn-sm" type="button" title="Nueva categoría">+</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="act-prioridad">Prioridad</label>
+            <select id="act-prioridad">
+              <option value="baja">Baja</option>
+              <option value="media" selected>Media</option>
+              <option value="alta">Alta</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="act-fecha">Fecha *</label>
+            <input id="act-fecha" type="date" required />
+          </div>
+          <div class="field">
+            <label for="act-hora">Hora de inicio</label>
+            <input id="act-hora" type="time" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="act-duracion">Duración (minutos, 1-1440) *</label>
+            <input id="act-duracion" type="number" min="1" max="1440" value="30" required />
+            <div class="quick-mins">
+              <button type="button" class="mini-pill" data-mins="15">15m</button>
+              <button type="button" class="mini-pill" data-mins="30">30m</button>
+              <button type="button" class="mini-pill" data-mins="60">1h</button>
+              <button type="button" class="mini-pill" data-mins="120">2h</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="act-estado">Estado</label>
+            <select id="act-estado">
+              <option value="pendiente">Pendiente</option>
+              <option value="en_progreso">En progreso</option>
+              <option value="completada">Completada</option>
+              <option value="cancelada">Cancelada</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="act-calificacion">Calificación de productividad (opcional, 1 a 5)</label>
+          <select id="act-calificacion">
+            <option value="">Sin calificar</option>
+            <option value="5">★★★★★ (5 - Excelente)</option>
+            <option value="4">★★★★☆ (4 - Muy buena)</option>
+            <option value="3">★★★☆☆ (3 - Normal)</option>
+            <option value="2">★★☆☆☆ (2 - Regular)</option>
+            <option value="1">★☆☆☆☆ (1 - Baja)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="act-descripcion">Descripción / Notas</label>
+          <textarea id="act-descripcion" rows="3" placeholder="Detalles adicionales de la actividad..."></textarea>
+        </div>
+
+        <div id="modal-error" class="alert alert-error hidden"></div>
+
+        <div class="modal-footer">
+          <button id="btn-cancel-modal" class="btn btn-ghost" type="button">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar actividad</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

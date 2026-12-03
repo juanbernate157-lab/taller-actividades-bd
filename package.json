@@ -1,0 +1,26 @@
+{
+  "name": "taller-actividades-bd",
+  "version": "1.0.0",
+  "description": "Aplicación web mobile-first para registro de actividades diarias con PostgreSQL (Disparadores, Procedimientos Almacenados y Restricciones), bandeja interactiva e informes PDF/CSV.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/api.test.js",
+    "db:init": "node -e \"require('./src/db').initDb().then(() => { console.log('BD inicializada'); process.exit(0); }).catch(e => { console.error(e); process.exit(1); })\""
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.2.17",
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "pdfkit": "^0.16.0",
+    "pg": "^8.13.3"
+  }
+}
