@@ -1033,3 +1033,21 @@ textarea {
   #filter-q { grid-column: 1 / -1; }
   #btn-clear-filters { grid-column: 1 / -1; }
 }
+
+/* ===== Inicio de sesión: pantalla dividida ===== */
+.auth-screen{display:grid;grid-template-columns:1.15fr 1fr;padding:0;background:var(--surface);min-height:100vh}
+.hero{align-self:stretch;position:relative;overflow:hidden;color:#fff;padding:56px 64px;display:flex;flex-direction:column;justify-content:center;gap:26px;background:radial-gradient(circle at 85% 12%,rgba(34,211,238,.38),transparent 42%),radial-gradient(circle at 8% 95%,rgba(168,85,247,.45),transparent 48%),linear-gradient(150deg,#111833,#27245f)}
+.hero h2{font-size:2.7rem;line-height:1.12;letter-spacing:-.03em;margin:0}
+.hero h2 span{background:linear-gradient(90deg,#67e8f9,#c4b5fd);-webkit-background-clip:text;color:transparent}
+.hero p{margin:0;color:#c5cce6;font-size:1.02rem;max-width:46ch;line-height:1.6}
+.glass{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:18px 20px;max-width:430px;backdrop-filter:blur(8px)}
+.glass .r{display:flex;align-items:center;gap:12px;padding:9px 0;font-size:.92rem}
+.glass .d{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:.75rem;border:1.5px solid rgba(255,255,255,.35)}
+.glass .ok{background:#10b981;border-color:#10b981}
+.glass small{margin-left:auto;color:#a5aed0}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.14);margin-top:12px}.bar i{display:block;height:100%;width:66%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#a78bfa)}
+.tags{display:flex;gap:10px;flex-wrap:wrap}.tags b{font-size:.8rem;font-weight:600;padding:7px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.2)}
+.auth-card{justify-self:center;align-self:center;border:0;box-shadow:none;max-width:420px}
+.auth-card .btn-primary{background:linear-gradient(90deg,#4f46e5,#7c3aed);box-shadow:0 10px 24px rgba(79,70,229,.32);min-height:48px}
+.auth-card input{min-height:48px;border-radius:12px}
+@media(max-width:900px){.auth-screen{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:start}.hero{padding:30px 24px;gap:14px}.hero h2{font-size:1.7rem}.glass,.tags{display:none}.auth-card{padding:28px 24px;align-self:start}}
