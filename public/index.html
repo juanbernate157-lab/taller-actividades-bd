@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#4f46e5" />
+  <meta name="theme-color" content="#111833" />
   <title>Bitácora Diaria Pro • Registro de Actividades</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -13,6 +13,17 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
 </head>
 <body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 2v6h6"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M12 14v-4M9 2h6"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8h7M12 12h9M12 16h7"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H4v16h6M15 8l5 4-5 4M20 12H9"/></symbol>
+  </svg>
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <!-- VISTA DE AUTENTICACIÓN -->
@@ -84,16 +95,16 @@
 
       <nav class="sidebar-nav">
         <button class="nav-item active" data-view="bandeja" type="button">
-          <span class="nav-icon">📥</span> Bandeja
+          <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-inbox"></use></svg></span> Bandeja
         </button>
         <button class="nav-item" data-view="dashboard" type="button">
-          <span class="nav-icon">📊</span> Dashboard
+          <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg></span> Dashboard
         </button>
         <button class="nav-item" data-view="auditoria" type="button">
-          <span class="nav-icon">⚡</span> Triggers SQL
+          <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg></span> Triggers SQL
         </button>
         <button class="nav-item" data-view="informes" type="button">
-          <span class="nav-icon">📄</span> Informes
+          <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg></span> Informes
         </button>
       </nav>
 
@@ -106,7 +117,7 @@
           </div>
         </div>
         <div class="sidebar-actions">
-          <button id="btn-theme-desktop" class="btn btn-ghost btn-sm" type="button" title="Cambiar tema">🌓 Tema</button>
+          <button id="btn-theme-desktop" class="btn btn-ghost btn-sm" type="button" title="Cambiar tema"><svg class="icon" aria-hidden="true"><use href="#i-theme"></use></svg> Tema</button>
           <button id="btn-logout-desktop" class="btn btn-ghost btn-sm text-danger" type="button">Salir</button>
         </div>
       </div>
@@ -124,8 +135,8 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button id="btn-theme-mobile" class="btn btn-icon mobile-only" type="button" aria-label="Cambiar tema">🌓</button>
-          <button id="btn-logout-mobile" class="btn btn-icon mobile-only" type="button" aria-label="Cerrar sesión">🚪</button>
+          <button id="btn-theme-mobile" class="btn btn-icon mobile-only" type="button" aria-label="Cambiar tema"><svg class="icon" aria-hidden="true"><use href="#i-theme"></use></svg></button>
+          <button id="btn-logout-mobile" class="btn btn-icon mobile-only" type="button" aria-label="Cerrar sesión"><svg class="icon" aria-hidden="true"><use href="#i-logout"></use></svg></button>
           <button id="btn-new-activity" class="btn btn-primary" type="button">+ Nueva actividad</button>
         </div>
       </header>
@@ -133,6 +144,8 @@
       <main class="content-area">
         <!-- VISTA 1: BANDEJA -->
         <section id="view-bandeja" class="page-view">
+          <div id="bandeja-stats-bar" class="stats-cards"></div>
+
           <div class="quick-chips" id="quick-chips">
             <button class="chip active" data-chip="todas" type="button">Todas</button>
             <button class="chip" data-chip="hoy" type="button">Hoy</button>
@@ -159,7 +172,6 @@
             </div>
           </div>
 
-          <div id="bandeja-stats-bar" class="mini-stats-bar"></div>
           <div id="activities-list" class="activities-list"></div>
         </section>
 
@@ -279,10 +291,10 @@
 
             <div class="report-actions">
               <button id="btn-download-pdf" class="btn btn-primary btn-lg" type="button">
-                📄 Descargar Informe PDF
+                Descargar informe PDF
               </button>
-              <button id="btn-download-csv" class="btn btn-outline btn-lg" type="button">
-                📊 Descargar Informe CSV (Excel)
+              <button id="btn-download-xlsx" class="btn btn-outline btn-lg" type="button">
+                Descargar informe Excel
               </button>
             </div>
           </article>
@@ -293,17 +305,17 @@
     <!-- Bottom Nav (Móvil) -->
     <nav class="mobile-bottom-nav" aria-label="Navegación móvil">
       <button class="mobile-nav-btn active" data-view="bandeja" type="button">
-        <span>📥</span><small>Bandeja</small>
+        <span><svg class="icon" aria-hidden="true"><use href="#i-inbox"></use></svg></span><small>Bandeja</small>
       </button>
       <button class="mobile-nav-btn" data-view="dashboard" type="button">
-        <span>📊</span><small>Resumen</small>
+        <span><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg></span><small>Resumen</small>
       </button>
       <button id="btn-mobile-add" class="mobile-fab" type="button" aria-label="Nueva actividad">+</button>
       <button class="mobile-nav-btn" data-view="auditoria" type="button">
-        <span>⚡</span><small>Triggers</small>
+        <span><svg class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg></span><small>Triggers</small>
       </button>
       <button class="mobile-nav-btn" data-view="informes" type="button">
-        <span>📄</span><small>Informes</small>
+        <span><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg></span><small>Informes</small>
       </button>
     </nav>
   </div>

@@ -14,7 +14,7 @@ Aplicación web **mobile-first** para el registro y control de actividades diari
      - `trg_actividades_auditoria`: registra automáticamente cada `INSERT`, `UPDATE` y `DELETE` en `auditoria_actividades`.
 3. **Bandeja de actividades (1 pt):** Filtros por estado, fecha, categoría, prioridad y buscador en tiempo real.
 4. **Interfaz gráfica responsive (1 pt):** Diseño adaptable a celular (barra inferior fija + botón flotante) y escritorio, con modo oscuro/claro.
-5. **Descarga de informes (1 pt):** Generación y descarga real de informes en **PDF** y **CSV (Excel)**.
+5. **Descarga de informes (1 pt):** Generación y descarga real de informes en **PDF** y **Excel (.xlsx)**.
 6. **Extras ("Impresióname" - 0,5 pt):** Dashboard con gráficas interactivas (`Chart.js`), barra de progreso de jornada diaria (24h) y visor en vivo de la tabla `auditoria_actividades` generada por los triggers SQL.
 
 ## Ejecución local rápida

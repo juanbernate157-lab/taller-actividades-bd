@@ -3,6 +3,7 @@ const PDFDocument = require('pdfkit');
 const { requireAuth } = require('../middleware/auth');
 const { handleSqlError } = require('../utils/sqlError');
 const { listFilteredActivities, getUserSummary } = require('../utils/activityQueries');
+const { buildActivitiesWorkbook } = require('../utils/xlsx');
 
 const router = express.Router();
 router.use(requireAuth);
@@ -77,6 +78,23 @@ router.get('/csv', async (req, res) => {
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="informe-actividades-${fechaArchivo}.csv"`);
     return res.send(csvContent);
+  } catch (err) {
+    return handleSqlError(err, res);
+  }
+});
+
+router.get('/xlsx', async (req, res) => {
+  try {
+    const actividades = await listFilteredActivities(req.user.id, req.query || {});
+    const generado = new Date().toLocaleDateString('es-CO', { timeZone: 'America/Bogota' });
+    const buffer = buildActivitiesWorkbook(actividades, {
+      subtitle: `Bitácora Diaria Pro  •  ${req.user.nombre_completo}  •  Generado el ${generado}`,
+    });
+    const fechaArchivo = new Date().toISOString().slice(0, 10);
+
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="informe-actividades-${fechaArchivo}.xlsx"`);
+    return res.send(buffer);
   } catch (err) {
     return handleSqlError(err, res);
   }

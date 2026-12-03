@@ -11,7 +11,7 @@ const VIEW_META = {
   bandeja: { title: 'Bandeja de actividades', subtitle: 'Consulta, filtra y gestiona tu jornada diaria' },
   dashboard: { title: 'Dashboard analítico', subtitle: 'Resumen estadístico calculado por PostgreSQL' },
   auditoria: { title: 'Triggers y Procedimientos SQL', subtitle: 'Bitácora automática en auditoria_actividades' },
-  informes: { title: 'Centro de informes', subtitle: 'Descarga reportes en PDF y CSV listos para entregar' },
+  informes: { title: 'Centro de informes', subtitle: 'Descarga reportes en PDF y Excel listos para entregar' },
 };
 
 const ESTADO_LABELS = {
@@ -33,6 +33,10 @@ function todayIso() {
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
+}
+
+function icon(name) {
+  return `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 }
 
 function escapeHtml(text) {
@@ -66,7 +70,7 @@ async function api(url, options = {}) {
 }
 
 function applySavedTheme() {
-  const saved = localStorage.getItem('bitacora_theme') || 'dark';
+  const saved = localStorage.getItem('bitacora_theme') || 'light';
   document.documentElement.setAttribute('data-theme', saved);
 }
 
@@ -214,13 +218,15 @@ function renderActividades() {
     .reduce((acc, a) => acc + Number(a.duracion_minutos || 0), 0);
   const comp = state.actividades.filter((a) => a.estado === 'completada').length;
 
-  statsBar.innerHTML = `
-    <span>Mostrando <strong>${total}</strong> actividades</span>
-    <span>•</span>
-    <span>Completadas: <strong>${comp}</strong></span>
-    <span>•</span>
-    <span>Tiempo acumulado: <strong>${(mins / 60).toFixed(1)} h (${mins} min)</strong></span>
-  `;
+  const tasa = total ? Math.round((comp / total) * 100) : 0;
+  statsBar.innerHTML = [
+    ['Actividades', total],
+    ['Completadas', comp],
+    ['Tiempo registrado', `${(mins / 60).toFixed(1)} h`],
+    ['Cumplimiento', `${tasa}%`],
+  ]
+    .map(([label, value]) => `<div class="stat-card"><small>${label}</small><b>${value}</b></div>`)
+    .join('');
 
   if (total === 0) {
     list.innerHTML = `
@@ -234,7 +240,7 @@ function renderActividades() {
 
   list.innerHTML = state.actividades
     .map((act) => {
-      const stars = act.calificacion ? ` • ${'★'.repeat(act.calificacion)}${'☆'.repeat(5 - act.calificacion)}` : '';
+      const stars = act.calificacion ? `${'★'.repeat(act.calificacion)}${'☆'.repeat(5 - act.calificacion)}` : '';
       const nextBtn =
         act.estado !== 'completada'
           ? `<button class="btn btn-sm btn-outline text-success" onclick="quickEstado(${act.id}, 'completada')">✓ Completar</button>`
@@ -251,16 +257,16 @@ function renderActividades() {
             <h3 class="activity-title">${escapeHtml(act.titulo)}</h3>
             ${act.descripcion ? `<p class="activity-desc">${escapeHtml(act.descripcion)}</p>` : ''}
             <div class="activity-meta">
-              <span>📅 ${escapeHtml(act.fecha)}</span>
-              <span>🕒 ${escapeHtml(act.hora_inicio || 'Sin hora')}</span>
-              <span>⏱ ${Number(act.duracion_minutos)} min</span>
+              <span>${icon('cal')}${escapeHtml(act.fecha)}</span>
+              <span>${icon('clock')}${escapeHtml(act.hora_inicio || 'Sin hora')}</span>
+              <span>${icon('timer')}${Number(act.duracion_minutos)} min</span>
               ${stars ? `<span>${stars}</span>` : ''}
             </div>
           </div>
           <div class="activity-actions">
             ${nextBtn}
-            <button class="btn btn-sm btn-ghost" onclick="editActivity(${act.id})">✏️ Editar</button>
-            <button class="btn btn-sm btn-ghost text-danger" onclick="deleteActivity(${act.id})">🗑️</button>
+            <button class="btn btn-sm btn-ghost" onclick="editActivity(${act.id})">Editar</button>
+            <button class="btn btn-sm btn-ghost text-danger" onclick="deleteActivity(${act.id})">Eliminar</button>
           </div>
         </article>
       `;
@@ -496,7 +502,7 @@ async function downloadReport(format) {
     a.click();
     a.remove();
     URL.revokeObjectURL(objectUrl);
-    showToast(`Informe ${format.toUpperCase()} descargado.`);
+    showToast(`Informe ${format === 'xlsx' ? 'Excel' : 'PDF'} descargado.`);
   } catch (err) {
     showToast(err.message, true);
   }
@@ -590,7 +596,7 @@ function wireEvents() {
 
   document.getElementById('btn-refresh-audit').addEventListener('click', loadAuditoria);
   document.getElementById('btn-download-pdf').addEventListener('click', () => downloadReport('pdf'));
-  document.getElementById('btn-download-csv').addEventListener('click', () => downloadReport('csv'));
+  document.getElementById('btn-download-xlsx').addEventListener('click', () => downloadReport('xlsx'));
 }
 
 async function init() {

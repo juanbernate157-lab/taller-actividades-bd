@@ -180,6 +180,13 @@ describe('Bitácora Diaria Pro - API y Base de Datos PostgreSQL', () => {
     assert.match(csvRes.headers.get('content-type') || '', /text\/csv/);
     assert.match(csvRes.text, /Jornada intensa de programación/);
 
+    const xlsxRes = await fetch(`${baseUrl}/api/reportes/xlsx`, {
+      headers: { Authorization: `Bearer ${tokenUser1}` },
+    });
+    assert.equal(xlsxRes.status, 200);
+    assert.match(xlsxRes.headers.get('content-type') || '', /spreadsheetml/);
+    assert.equal(Buffer.from(await xlsxRes.arrayBuffer()).subarray(0, 2).toString(), 'PK');
+
     const pdfRes = await fetch(`${baseUrl}/api/reportes/pdf`, {
       headers: { Authorization: `Bearer ${tokenUser1}` },
     });
